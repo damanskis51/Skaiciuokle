@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pralaidumo Analizė</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #f5f6f2;
+  --white:    #ffffff;
+  --border:   #e2e4de;
+  --ink:      #111410;
+  --muted:    #8a8f84;
+
+–uf:       #0057ff;
+–uf-light: #e8efff;
+–ch:       #e63000;
+–ch-light: #ffeae4;
+–pos:      #0a7c3e;
+–neg:      #c0001a;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+background: var(–bg);
+color: var(–ink);
+font-family: ‘IBM Plex Sans’, sans-serif;
+font-weight: 400;
+min-height: 100vh;
+}
+
+.app {
+max-width: 1040px;
+margin: 0 auto;
+padding: 36px 20px 80px;
+}
+
+.masthead {
+display: flex;
+align-items: flex-end;
+justify-content: space-between;
+gap: 16px;
+margin-bottom: 36px;
+padding-bottom: 20px;
+border-bottom: 2px solid var(–ink);
+animation: rise .4s ease both;
+}
+
+.masthead-title {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(28px, 5vw, 52px);
+letter-spacing: 1px;
+line-height: 1;
+color: var(–ink);
+}
+.masthead-title em { color: var(–uf); font-style: normal; }
+
+.masthead-sub {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 1px;
+margin-top: 8px;
+}
+
+.badge {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+background: var(–ink);
+color: #fff;
+padding: 6px 14px;
+letter-spacing: 2px;
+white-space: nowrap;
+align-self: flex-start;
+}
+
+.input-grid {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 12px;
+margin-bottom: 12px;
+}
+@media (max-width: 680px) { .input-grid { grid-template-columns: 1fr; } }
+
+.panel {
+background: var(–white);
+border: 1.5px solid var(–border);
+border-radius: 4px;
+overflow: hidden;
+box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+animation: rise .4s ease both;
+}
+.panel:nth-child(1) { animation-delay:.04s; }
+.panel:nth-child(2) { animation-delay:.08s; }
+.panel:nth-child(3) { animation-delay:.12s; }
+
+.panel-head {
+padding: 10px 16px;
+display: flex;
+align-items: center;
+gap: 10px;
+background: var(–bg);
+border-bottom: 1.5px solid var(–border);
+}
+
+.panel-num {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 9px;
+font-weight: 500;
+color: #fff;
+background: var(–ink);
+padding: 2px 7px;
+letter-spacing: 1px;
+}
+
+.panel-title {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+font-weight: 500;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+color: var(–ink);
+}
+
+.panel-body {
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 11px;
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+
+.field label {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 9px;
+color: var(–muted);
+letter-spacing: 1.5px;
+text-transform: uppercase;
+font-weight: 500;
+}
+
+.field-row { position: relative; }
+
+.field input {
+width: 100%;
+background: var(–bg);
+border: 1.5px solid var(–border);
+border-radius: 3px;
+color: var(–ink);
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 15px;
+padding: 9px 42px 9px 11px;
+outline: none;
+transition: border-color .15s, background .15s;
+-moz-appearance: textfield;
+}
+.field input::-webkit-outer-spin-button,
+.field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.field input:focus { border-color: var(–uf); background: var(–uf-light); }
+.field input.orange:focus { border-color: var(–ch); background: var(–ch-light); }
+.field input.key { border-color: #bbb; font-weight: 500; }
+
+.field .unit {
+position: absolute;
+right: 10px; top: 50%;
+transform: translateY(-50%);
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 9px;
+color: var(–muted);
+letter-spacing: 1px;
+pointer-events: none;
+}
+
+.cta-bar {
+background: var(–white);
+border: 1.5px solid var(–border);
+border-radius: 4px;
+padding: 18px 20px;
+display: flex;
+align-items: center;
+gap: 20px;
+margin-bottom: 12px;
+box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+animation: rise .4s .16s ease both;
+}
+
+.calc-btn {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 18px;
+letter-spacing: 3px;
+background: var(–uf);
+color: #fff;
+border: none;
+border-radius: 3px;
+padding: 12px 32px;
+cursor: pointer;
+flex-shrink: 0;
+transition: transform .1s, box-shadow .2s, background .15s;
+}
+.calc-btn:hover { background: #0040cc; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,87,255,0.25); }
+.calc-btn:active { transform: translateY(0); }
+
+.cta-hint {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+color: var(–muted);
+letter-spacing: 1px;
+}
+
+.results { display: none; }
+.results.show { display: block; animation: rise .4s ease both; }
+
+.results-headline {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 22px;
+letter-spacing: 3px;
+color: var(–muted);
+padding: 18px 0 10px;
+border-top: 2px solid var(–ink);
+margin-top: 4px;
+}
+
+.results-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+}
+@media (max-width: 560px) { .results-grid { grid-template-columns: 1fr; } }
+
+.rcard {
+background: var(–white);
+border: 2px solid var(–border);
+border-radius: 6px;
+overflow: hidden;
+box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+transition: box-shadow .2s, border-color .2s;
+}
+.rcard.uf-card.winner { border-color: var(–uf); box-shadow: 0 4px 20px rgba(0,87,255,0.15); }
+.rcard.ch-card.winner { border-color: var(–ch); box-shadow: 0 4px 20px rgba(230,48,0,0.15); }
+
+.rcard-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 16px;
+border-bottom: 1.5px solid var(–border);
+}
+.uf-card .rcard-head { background: var(–uf-light); }
+.ch-card .rcard-head { background: var(–ch-light); }
+
+.rcard-head h3 {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+font-weight: 500;
+letter-spacing: 1.5px;
+text-transform: uppercase;
+}
+.uf-card .rcard-head h3 { color: var(–uf); }
+.ch-card .rcard-head h3 { color: var(–ch); }
+
+.winner-tag {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 9px;
+font-weight: 500;
+letter-spacing: 1px;
+padding: 3px 9px;
+border-radius: 2px;
+display: none;
+}
+.uf-card.winner .winner-tag { display: block; background: var(–uf); color: #fff; }
+.ch-card.winner .winner-tag { display: block; background: var(–ch); color: #fff; }
+
+.rcard-body { padding: 16px; }
+
+.line-items { display: flex; flex-direction: column; gap: 7px; }
+
+.li { display: flex; justify-content: space-between; align-items: baseline; }
+.li-label { font-family: ‘IBM Plex Mono’, monospace; color: var(–muted); font-size: 11px; }
+.li-val { font-family: ‘IBM Plex Mono’, monospace; font-size: 12px; font-weight: 500; }
+.li-val.neg { color: var(–neg); }
+.li-val.pos { color: var(–pos); }
+.li-divider { height: 1px; background: var(–border); margin: 3px 0; }
+
+.big-display {
+padding: 18px 16px 14px;
+text-align: center;
+border-top: 1.5px solid var(–border);
+margin-top: 16px;
+}
+.uf-card .big-display { background: var(–uf-light); }
+.ch-card .big-display { background: var(–ch-light); }
+
+.big-label {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 9px;
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-bottom: 6px;
+}
+.uf-card .big-label { color: var(–uf); }
+.ch-card .big-label { color: var(–ch); }
+
+.big-profit {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: clamp(32px, 5vw, 50px);
+line-height: 1;
+}
+.uf-card .big-profit { color: var(–uf); }
+.ch-card .big-profit { color: var(–ch); }
+
+.big-duration {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+color: var(–muted);
+margin-top: 5px;
+letter-spacing: 1px;
+}
+
+.throughput-bar {
+margin: 10px 16px 16px;
+border-radius: 4px;
+padding: 10px 14px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+.uf-card .throughput-bar { background: var(–uf); }
+.ch-card .throughput-bar { background: var(–ch); }
+
+.th-label {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 9px;
+letter-spacing: 2px;
+text-transform: uppercase;
+color: rgba(255,255,255,0.75);
+}
+.th-val {
+font-family: ‘Bebas Neue’, sans-serif;
+font-size: 22px;
+letter-spacing: 1px;
+color: #fff;
+}
+
+.compare-wrap {
+margin-top: 12px;
+background: var(–white);
+border: 1.5px solid var(–border);
+border-radius: 4px;
+padding: 18px 20px;
+box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.compare-label {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+color: var(–muted);
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-bottom: 14px;
+font-weight: 500;
+}
+
+.bar-row {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 8px;
+}
+.bar-row-label {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 10px;
+font-weight: 500;
+letter-spacing: 1px;
+width: 80px;
+flex-shrink: 0;
+}
+.bar-row-label.uf { color: var(–uf); }
+.bar-row-label.ch { color: var(–ch); }
+
+.bar-track {
+flex: 1;
+height: 14px;
+background: var(–bg);
+border-radius: 3px;
+overflow: hidden;
+border: 1px solid var(–border);
+}
+.bar-fill {
+height: 100%;
+border-radius: 3px;
+transition: width .7s cubic-bezier(.23,1,.32,1);
+width: 0%;
+}
+.bar-fill.uf { background: var(–uf); }
+.bar-fill.ch { background: var(–ch); }
+
+.bar-row-val {
+font-family: ‘IBM Plex Mono’, monospace;
+font-size: 11px;
+font-weight: 500;
+width: 110px;
+text-align: right;
+flex-shrink: 0;
+}
+.bar-row-val.uf { color: var(–uf); }
+.bar-row-val.ch { color: var(–ch); }
+
+@keyframes rise {
+from { opacity: 0; transform: translateY(10px); }
+to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <div class="masthead">
+    <div>
+      <div class="masthead-title">Gamybos <em>Pralaidumo</em> Analizė</div>
+      <div class="masthead-sub">Pieno perdirbimo pelno centrai · €/val</div>
+    </div>
+    <div class="badge">T/h Analizė</div>
+  </div>
+
+  <div class="input-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-num">01</span>
+        <span class="panel-title">Žaliava &amp; Kaina</span>
+      </div>
+      <div class="panel-body">
+        <div class="field"><label>Kiekis</label><div class="field-row"><input type="number" id="mQty" value="100" step="1" class="key"><span class="unit">t</span></div></div>
+        <div class="field"><label>Riebalas</label><div class="field-row"><input type="number" id="fat" value="4.2" step="0.1"><span class="unit">%</span></div></div>
+        <div class="field"><label>Baltymas</label><div class="field-row"><input type="number" id="prot" value="3.4" step="0.1"><span class="unit">%</span></div></div>
+        <div class="field"><label>Bazinė kaina</label><div class="field-row"><input type="number" id="pBase" value="350" step="1" class="key"><span class="unit">€/t</span></div></div>
+      </div>
+    </div>
+
+```
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-num">02</span>
+    <span class="panel-title">Technologiniai Nustatymai</span>
+  </div>
+  <div class="panel-body">
+    <div class="field"><label>Mišinio kg / 1 kg sūrio</label><div class="field-row"><input type="number" id="mixPerKg" value="8.7" step="0.1" class="key"><span class="unit">kg/kg</span></div></div>
+    <div class="field"><label>UF Našumas</label><div class="field-row"><input type="number" id="ufCap" value="25" step="1"><span class="unit">t/h</span></div></div>
+    <div class="field"><label>Katilų tūris</label><div class="field-row"><input type="number" id="vats" value="102" step="1"><span class="unit">t</span></div></div>
+    <div class="field"><label>Ciklo trukmė</label><div class="field-row"><input type="number" id="cycle" value="4" step="0.5"><span class="unit">val</span></div></div>
+    <div class="field"><label>WPC išeiga</label><div class="field-row"><input type="number" id="wpcYield" value="6" step="0.1"><span class="unit">%</span></div></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <span class="panel-num">03</span>
+    <span class="panel-title">Pardavimo Kainos</span>
+  </div>
+  <div class="panel-body">
+    <div class="field"><label>Grietinėlė</label><div class="field-row"><input type="number" id="pCream" value="1.7" step="0.1" class="orange"><span class="unit">€/kg</span></div></div>
+    <div class="field"><label>SMC skystas</label><div class="field-row"><input type="number" id="pSmc" value="1300" step="10"><span class="unit">€/t</span></div></div>
+    <div class="field"><label>Sūris / analogas</label><div class="field-row"><input type="number" id="pCheese" value="3.2" step="0.1" class="orange key"><span class="unit">€/kg</span></div></div>
+    <div class="field"><label>WPC skystas</label><div class="field-row"><input type="number" id="pWpc" value="650" step="10"><span class="unit">€/t</span></div></div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="cta-bar">
+    <button class="calc-btn" onclick="calculate()">Skaičiuoti →</button>
+    <span class="cta-hint">Visi laukai įvesti · spauskite arba paspauskite Enter</span>
+  </div>
+
+  <div class="results" id="results">
+    <div class="results-headline">Rezultatai</div>
+    <div class="results-grid">
+
+```
+  <div class="rcard uf-card" id="card-uf">
+    <div class="rcard-head">
+      <h3>Pelno Centras 1 · UF / SMC</h3>
+      <span class="winner-tag">▲ GERIAU</span>
+    </div>
+    <div class="rcard-body">
+      <div class="line-items">
+        <div class="li"><span class="li-label">Žaliavos savikaina</span><span class="li-val neg" id="r-raw1"></span></div>
+        <div class="li-divider"></div>
+        <div class="li"><span class="li-label">SMC pajamos</span><span class="li-val pos" id="r-smc-inc"></span></div>
+        <div class="li"><span class="li-label">Grietinėlės pajamos</span><span class="li-val pos" id="r-cream1"></span></div>
+        <div class="li"><span class="li-label">Kintamos išlaidos</span><span class="li-val neg" id="r-opex1"></span></div>
+      </div>
+    </div>
+    <div class="big-display">
+      <div class="big-label">Pelnas</div>
+      <div class="big-profit" id="r-uf-profit"></div>
+      <div class="big-duration" id="r-uf-dur"></div>
+    </div>
+    <div class="throughput-bar">
+      <span class="th-label">Pralaidumas</span>
+      <span class="th-val" id="r-uf-th"></span>
+    </div>
+  </div>
+
+  <div class="rcard ch-card" id="card-ch">
+    <div class="rcard-head">
+      <h3>Pelno Centras 2 · Sūris / WPC</h3>
+      <span class="winner-tag">▲ GERIAU</span>
+    </div>
+    <div class="rcard-body">
+      <div class="line-items">
+        <div class="li"><span class="li-label">Žaliavos savikaina</span><span class="li-val neg" id="r-raw2"></span></div>
+        <div class="li-divider"></div>
+        <div class="li"><span class="li-label">Sūrio pajamos</span><span class="li-val pos" id="r-ch-inc"></span></div>
+        <div class="li"><span class="li-label">WPC + Grietinėlė</span><span class="li-val pos" id="r-other2"></span></div>
+        <div class="li"><span class="li-label">Kintamos išlaidos</span><span class="li-val neg" id="r-opex2"></span></div>
+      </div>
+    </div>
+    <div class="big-display">
+      <div class="big-label">Pelnas</div>
+      <div class="big-profit" id="r-ch-profit"></div>
+      <div class="big-duration" id="r-ch-dur"></div>
+    </div>
+    <div class="throughput-bar">
+      <span class="th-label">Pralaidumas</span>
+      <span class="th-val" id="r-ch-th"></span>
+    </div>
+  </div>
+
+</div>
+
+<div class="compare-wrap">
+  <div class="compare-label">Santykinis pranašumas (€/val)</div>
+  <div class="bar-row">
+    <span class="bar-row-label uf">UF / SMC</span>
+    <div class="bar-track"><div class="bar-fill uf" id="bar-uf"></div></div>
+    <span class="bar-row-val uf" id="lbl-uf"></span>
+  </div>
+  <div class="bar-row">
+    <span class="bar-row-label ch">Sūris / WPC</span>
+    <div class="bar-track"><div class="bar-fill ch" id="bar-ch"></div></div>
+    <span class="bar-row-val ch" id="lbl-ch"></span>
+  </div>
+</div>
+```
+
+  </div>
+
+</div>
+<script>
+const f  = (n, d=0) => n.toLocaleString('lt-LT', {maximumFractionDigits: d}) + ' €';
+const fh = n => n.toFixed(1) + ' val.';
+function g(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function s(id, v) { document.getElementById(id).textContent = v; }
+
+function calculate() {
+const mQty=g(‘mQty’), fat=g(‘fat’), prot=g(‘prot’), pBase=g(‘pBase’);
+const mixPkg=g(‘mixPerKg’), ufCap=g(‘ufCap’), vats=g(‘vats’), cycle=g(‘cycle’), wpcY=g(‘wpcYield’)/100;
+const pCr=g(‘pCream’), pSmc=g(‘pSmc’), pCh=g(‘pCheese’), pW=g(‘pWpc’);
+
+if (mQty <= 0) { alert(‘Kiekis turi būti > 0’); return; }
+
+const pBaze   = mQty * (1 + (fat - 3.4) * 0.11 + (prot - 3.0) * 0.21);
+const rawCost = pBaze * pBase;
+const cream   = (mQty * fat / 40) * 0.95;
+const smc     = (mQty - cream) / 3;
+const cheese  = mQty / mixPkg;
+const wpc     = (mQty * 0.9) * wpcY;
+
+const smcInc=smc*pSmc, creamInc=cream*1000*pCr;
+const opex1=mQty*14;
+const smcT=smcInc+creamInc-rawCost-opex1;
+const smcTime=(mQty-cream)/(ufCap*0.6);
+const smcTh=smcT/smcTime;
+
+const chInc=cheese*1000*pCh, wpcInc=wpc*pW, opex2=mQty*40;
+const cheeseT=chInc+wpcInc+creamInc-rawCost-opex2;
+const chTime=(mQty/vats)*cycle;
+const cheeseTh=cheeseT/chTime;
+
+s(‘r-raw1’,’-’+f(rawCost)); s(‘r-smc-inc’,’+’+f(smcInc)); s(‘r-cream1’,’+’+f(creamInc)); s(‘r-opex1’,’-’+f(opex1));
+s(‘r-raw2’,’-’+f(rawCost)); s(‘r-ch-inc’,’+’+f(chInc)); s(‘r-other2’,’+’+f(wpcInc+creamInc)); s(‘r-opex2’,’-’+f(opex2));
+s(‘r-uf-profit’,f(smcT)); s(‘r-uf-dur’,‘Trukmė: ‘+fh(smcTime)); s(‘r-uf-th’,f(smcTh,0)+’ / val’);
+s(‘r-ch-profit’,f(cheeseT)); s(‘r-ch-dur’,‘Trukmė: ‘+fh(chTime)); s(‘r-ch-th’,f(cheeseTh,0)+’ / val’);
+
+const ufWins = smcTh >= cheeseTh;
+document.getElementById(‘card-uf’).classList.toggle(‘winner’, ufWins);
+document.getElementById(‘card-ch’).classList.toggle(‘winner’, !ufWins);
+
+const maxTh = Math.max(Math.abs(smcTh), Math.abs(cheeseTh));
+setTimeout(() => {
+document.getElementById(‘bar-uf’).style.width = maxTh > 0 ? (Math.abs(smcTh)/maxTh*100)+’%’ : ‘0%’;
+document.getElementById(‘bar-ch’).style.width = maxTh > 0 ? (Math.abs(cheeseTh)/maxTh*100)+’%’ : ‘0%’;
+}, 100);
+s(‘lbl-uf’, f(smcTh,0)+’ / val’); s(‘lbl-ch’, f(cheeseTh,0)+’ / val’);
+
+const res = document.getElementById(‘results’);
+res.classList.add(‘show’);
+setTimeout(() => res.scrollIntoView({ behavior: ‘smooth’, block: ‘start’ }), 80);
+}
+
+document.addEventListener(‘keydown’, e => { if (e.key === ‘Enter’) calculate(); });
+</script>
+
+</body>
+</html>
